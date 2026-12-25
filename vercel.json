@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "apps/web/index.html", "use": "@vercel/static" },
+    { "src": "api/**/*.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/health", "dest": "/api/health.js" },
+    { "src": "/api/suggested", "dest": "/api/suggested.js" },
+    { "src": "/api/product/barcode/(.+)", "dest": "/api/product/barcode.js?code=$1" },
+    { "src": "/api/shop/search", "dest": "/api/shop/search.js" },
+    { "src": "/assets/(.+)", "dest": "/apps/web/assets/$1" },
+    { "src": "/", "dest": "/apps/web/index.html" }
+  ]
+}
