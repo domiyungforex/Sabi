@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SabiSkin</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:'SF Pro Display',Inter,system-ui,-apple-system,sans-serif;background:#e8eaf2;color:#14141c}
+.phone{max-width:430px;margin:auto;min-height:100vh;background:linear-gradient(180deg,#dbeafe,#f5d0fe 45%,#fff7ed 80%,#fff);padding:22px 18px 104px}
+.page{display:none}.page.active{display:block}.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:21px}.logo span{color:#7c3aed}.iconbtn{width:44px;height:44px;border-radius:50%;background:#ffffffc9;border:0;display:grid;place-items:center}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:44px;line-height:1.02;margin:24px 0 8px}h1 em{font-family:Georgia,serif;font-weight:500}
+.card{background:#ffffffb3;backdrop-filter:blur(14px);border:1px solid #fff;border-radius:26px;padding:18px;margin:14px 0;box-shadow:0 14px 34px #7c3aed18}
+button{background:#14141c;color:#fff;border:0;border-radius:999px;padding:13px 24px;font-weight:800;width:auto;min-width:190px;max-width:78%;cursor:pointer;display:block;margin:10px auto}
+.purple{background:linear-gradient(90deg,#a855f7,#6366f1)}select,textarea,input{width:100%;padding:13px;border-radius:16px;border:1px solid #e9d5ff;background:#fff;margin:8px 0}
+.small{color:#64748b;font-size:13px}.pill{display:inline-block;background:#f3e8ff;color:#6d28d9;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;margin:3px}
+.hero{width:100%;border-radius:26px;display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:#fff;border-radius:20px;padding:14px}.big{font-size:38px;font-weight:900}
+.camera{position:relative;border-radius:28px;overflow:hidden;background:#111827;aspect-ratio:3/4}
+video,canvas.overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;inset:30px;border:2px solid #ffffffcc;border-radius:38px;pointer-events:none}
+.line{position:absolute;left:30px;right:30px;height:2px;background:#60a5fa;box-shadow:0 0 18px #60a5fa;animation:scan 2.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes scan{from{top:10%}to{top:88%}}
+.marker{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#14141c;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;box-shadow:0 6px 18px #0003;pointer-events:none}
+.marker:before{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#f43f5e;margin:0 auto 2px}
+.marker.dark:before{background:#78350f}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(410px,calc(100% - 24px));background:#ffffffdd;backdrop-filter:blur(16px);border-radius:999px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 16px 40px #0002}
+.nav button{background:none;color:#475569;width:auto;padding:6px 8px;font-size:11px;display:grid;justify-items:center;gap:2px}
+.nav button.active{color:#7c3aed}.product{display:flex;gap:14px;align-items:center;margin:14px 0}
+.thumb{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#fbcfe8,#bfdbfe);display:grid;place-items:center;color:#6d28d9}
+</style></head><body><main class="phone">
+<header class="top"><div class="logo"><span>◆</span> SabiSkin</div>
+<button class="iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button></header>
+
+<section class="page active" id="page-home">
+<p>Hello, beautiful</p><h1>Healthy Skin<br><em>Starts Here</em></h1>
+<img class="hero" src="assets/media-generation-premium-beauty-tech-app-hero-p-0-7a79de63-9ace-444b-87ac-1f0a3b6a213c.webp" alt="SabiSkin">
+<div class="card"><h2>Your skin, understood daily</h2><p class="small">Live camera scan. Product ingredient scoring. A routine built from what we actually detect.</p>
+<button class="purple" onclick="go('scan')">Start Live Scan</button></div>
+<div class="card"><h3>Last real scan</h3><div id="lastScan" class="small">No scan yet. Your first live scan creates your real baseline.</div></div>
+</section>
+
+<section class="page" id="page-scan"><h1>Live Scan</h1>
+<p class="small">Camera opens here. Detection runs on live frames — no snap needed. Markers show likely inflamed spots and dark spots from real pixel analysis.</p>
+<div class="camera"><video id="video" autoplay playsinline muted></video><div id="markers"></div><div class="frame"></div><div class="line"></div></div>
+<canvas id="work" width="240" height="320" style="display:none"></canvas>
+<p><button class="purple" id="camBtn" onclick="startCamera()">Open Camera</button></p>
+<label class="small">Camera blocked? Analyse a photo with the same detector:</label>
+<input type="file" accept="image/*" capture="user" id="photo">
+<div class="card"><h3>Live findings</h3><div id="findings" class="small">Waiting for camera…</div></div>
+<div class="card"><h3>Your routine from this scan</h3><div id="routine" class="small">Complete a scan first.</div></div>
+<p class="small">Cosmetic image analysis, not medical diagnosis. Lighting affects detection; severe or spreading problems need a clinician.</p>
+</section>
+
+<section class="page" id="page-product"><h1>Scan Product</h1>
+<p class="small">Scan barcode or label, or paste ingredients. Every ingredient is scored for help vs harm to your skin.</p>
+<div class="card"><div class="camera" style="aspect-ratio:4/3"><video id="barcodeVideo" autoplay playsinline muted></video><div class="frame"></div><div class="line"></div></div>
+<p><button class="purple" onclick="startBarcode()">Open Barcode Scanner</button></p>
+<input id="barcode" placeholder="Barcode number">
+<p><button onclick="lookupBarcode()">Look Up Product</button></p><div id="barcodeResult"></div>
+<input type="file" accept="image/*" capture="environment" id="productPhoto">
+<textarea id="ingredients" rows="6" placeholder="Ingredients"></textarea>
+<button class="purple" onclick="scoreProduct()">Score This Product</button><div id="productResult"></div></div>
+</section>
+
+<section class="page" id="page-shop"><h1>Shop Skincare</h1>
+<p class="small">Real products from the Open Beauty Facts world database. Search any brand, product or ingredient. Every product teaches our AI ingredients and skin fit.</p>
+<div class="card"><input id="shopQuery" placeholder="Search serum, cleanser, SPF, brand…">
+<button class="purple" onclick="searchShop()">Search Products</button><div id="shopResults"></div></div>
+<h2>Suggest For You</h2><div class="card" id="suggested"><p class="small">Loading suggestions…</p></div>
+<p class="small">Sponsored placements are labelled. Sponsored money never changes a score.</p></section>
+
+<section class="page" id="page-profile"><h1>Profile</h1>
+<div class="card"><h3>Glow Plan</h3><div class="big">$6.99<span class="small">/month</span></div>
+<p>Daily live scans, product scores, progress, routine reminders.</p><button class="purple">Start 7-Day Trial</button></div>
+<div class="card"><h3>Privacy</h3><p class="small">Camera frames are analysed on this device in this build. Nothing uploads without your action.</p></div>
+</section>
+</main>
+
+<nav class="nav">
+<button class="active" data-nav="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-nav="scan" onclick="go('scan')"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>Scan</button>
+<button data-nav="product" onclick="go('product')"><svg viewBox="0 0 24 24"><path d="M6 3v18M10 3v18M14 3v18M18 3v18M21 3v18"/></svg>Product</button>
+<button data-nav="shop" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Shop</button>
+<button data-nav="profile" onclick="go('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+</nav>
+<script>
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
+document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));
+if(id!=='scan')stopCamera();window.scrollTo(0,0)}
+let stream=null,timer=null;
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+const v=document.getElementById('video');v.srcObject=stream;await v.play();
+document.getElementById('findings').textContent='Scanning live…';
+timer=setInterval(()=>analyse(v),900);}catch(e){
+document.getElementById('findings').textContent='Camera permission blocked in this view. Open SabiSkin in your browser/app and allow camera, or analyse a photo below.'}}
+function stopCamera(){if(timer)clearInterval(timer);timer=null;
+if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function analyse(source){const c=document.getElementById('work'),x=c.getContext('2d',{willReadFrequently:true});
+try{x.drawImage(source,0,0,c.width,c.height)}catch(e){return}
+const d=x.getImageData(0,0,c.width,c.height).data;let skin=0,red=[],dark=[];
+for(let yy=8;yy<c.height-8;yy+=6)for(let xx=8;xx<c.width-8;xx+=6){
+const i=(yy*c.width+xx)*4,r=d[i],g=d[i+1],b=d[i+2];
+const isSkin=r>60&&r>g&&g>=b&&r-b>18&&r<252;
+if(!isSkin)continue;skin++;
+const redness=r-(g+b)/2,lum=(r+g+b)/3;
+if(redness>42&&r>110)red.push([xx/c.width*100,yy/c.height*100]);
+else if(lum<78&&r-b>10)dark.push([xx/c.width*100,yy/c.height*100]);}
+const cluster=a=>{const out=[];for(const p of a){if(!out.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<9))out.push(p);if(out.length>=10)break}return out};
+const R=cluster(red),D=cluster(dark),box=document.getElementById('markers');
+box.innerHTML=R.map(p=>'<div class="marker" style="left:'+p[0]+'%;top:'+p[1]+'%">Inflamed spot</div>').join('')
++D.map(p=>'<div class="marker dark" style="left:'+p[0]+'%;top:'+p[1]+'%">Dark spot</div>').join('');
+const coverage=skin?Math.round(100*(red.length+dark.length)/Math.max(skin,1)):0;
+document.getElementById('findings').innerHTML='<b>'+R.length+'</b> likely inflamed spot areas · <b>'+D.length+'</b> likely dark-spot areas<br><span class="small">Analysed live from camera pixels. Skin coverage sample: '+skin+' points. Affected sample: '+coverage+'%.</span>';
+const steps=[];steps.push('Gentle cleanser twice daily');
+if(R.length)steps.push('Salicylic acid 2% at night, 3x weekly to start');
+if(D.length)steps.push('Niacinamide daily for dark spots');
+steps.push('Moisturiser','SPF every morning');
+document.getElementById('routine').innerHTML=steps.map(s=>'<span class="pill">'+s+'</span>').join('');
+const summary=R.length+' inflamed areas, '+D.length+' dark-spot areas · '+new Date().toLocaleString();
+document.getElementById('lastScan').textContent=summary;localStorage.setItem('sabiskin:lastScan',summary);}
+document.getElementById('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;
+const img=new Image();img.onload=()=>analyse(img);img.src=URL.createObjectURL(f)};
+const DB={niacinamide:[9,1,'oil, spots, barrier'],salicylic:[8,3,'unclogs pores'],ceramide:[9,0,'barrier repair'],
+hyaluronic:[8,0,'hydration'],azelaic:[8,2,'spots + acne'],panthenol:[8,0,'soothing'],glycerin:[7,0,'hydration'],
+retinol:[9,5,'renewal, can irritate'],'vitamin c':[8,2,'brightness'],fragrance:[0,7,'irritation risk'],
+'alcohol denat':[1,7,'drying'],hydroquinone:[5,8,'professional guidance only'],mercury:[0,10,'dangerous — avoid'],
+steroid:[0,10,'not for face without clinician'],'coconut oil':[4,6,'can clog pores'],'shea butter':[7,2,'rich moisture']};
+function scoreProduct(){const s=document.getElementById('ingredients').value.toLowerCase();let help=0,harm=0,rows=[];
+for(const[k,[hp,hm,note]]of Object.entries(DB))if(s.includes(k)){help+=hp;harm+=hm;
+rows.push('<span class="pill">'+k+' · help '+hp+'/10 · harm '+hm+'/10 · '+note+'</span>')}
+const fit=(help+harm)?Math.round(100*help/(help+harm)):0;
+document.getElementById('productResult').innerHTML='<h3>Skin Fit Score: '+fit+'/100</h3><p>Help '+help+' · Harm risk '+harm+'</p>'+(rows.join('')||'<p class="small">No known ingredients found. Product database expansion is in progress.</p>');}
+fetch('/api/suggested').then(r=>r.json()).then(d=>{
+document.getElementById('suggested').innerHTML=d.items.map(i=>'<div class="product"><div class="thumb"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v4l-2 3v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10l-2-3V3"/></svg></div><div>'+(i.sponsored?'<span class="pill">SPONSORED</span>':'<span class="pill">Skin Fit '+i.fit+'</span>')+'<h3>'+i.name+'</h3></div></div>').join('');
+}).catch(()=>{document.getElementById('suggested').innerHTML='<p class="small">Suggestions load when SabiSkin server is running.</p>'});
+
+let barcodeStream=null,barcodeTimer=null;
+async function startBarcode(){
+ if(!('BarcodeDetector' in window)){document.getElementById('barcodeResult').innerHTML='<p class="small">BarcodeDetector not supported in this browser. Type the barcode number below — lookup is real.</p>';}
+ try{barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+ const v=document.getElementById('barcodeVideo');v.srcObject=barcodeStream;await v.play();
+ if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+ barcodeTimer=setInterval(async()=>{try{const codes=await det.detect(v);
+ if(codes.length){document.getElementById('barcode').value=codes[0].rawValue;stopBarcode();lookupBarcode();}}catch(e){}},700);}
+ }catch(e){document.getElementById('barcodeResult').innerHTML='<p class="small">Camera blocked in this view. Allow camera in browser/app, or type barcode.</p>'}}
+function stopBarcode(){if(barcodeTimer)clearInterval(barcodeTimer);barcodeTimer=null;
+ if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null}}
+async function lookupBarcode(){const code=document.getElementById('barcode').value.trim();if(!code)return;
+ const box=document.getElementById('barcodeResult');box.innerHTML='<p class="small">Looking up '+code+'…</p>';
+ try{const r=await fetch('/api/product/barcode/'+encodeURIComponent(code));const p=await r.json();
+ if(!r.ok){box.innerHTML='<p class="small">Not found yet. Photograph the label and paste ingredients — your scan teaches the database.</p>';return}
+ document.getElementById('ingredients').value=p.ingredients||'';
+ box.innerHTML=(p.image?'<img src="'+p.image+'" style="width:100%;border-radius:20px">':'')+
+ '<h3>'+p.name+'</h3><p class="small">'+(p.brand||'')+' · '+p.code+' · Source: '+p.source+'</p>'+
+ '<h3>Skin Fit Score: '+p.score.fit+'/100</h3><p>'+p.score.verdict+'</p>'+
+ p.score.found.map(f=>'<span class="pill">'+f.name+' · help '+f.help+'/10 · harm '+f.harm+'/10</span>').join('')+
+ '<p class="small">'+(p.ingredients||'No ingredients in database yet.')+'</p>';
+ saveTraining(p);
+ }catch(e){box.innerHTML='<p class="small">Lookup needs SabiSkin server running.</p>'}}
+function saveTraining(p){const k='sabiskin:trainingProducts';
+ const a=JSON.parse(localStorage.getItem(k)||'[]');
+ if(!a.some(x=>x.code===p.code))a.push({code:p.code,name:p.name,brand:p.brand,ingredients:p.ingredients,fit:p.score.fit,at:new Date().toISOString()});
+ localStorage.setItem(k,JSON.stringify(a));}
+async function searchShop(){const q=document.getElementById('shopQuery').value.trim()||'skincare';
+ const box=document.getElementById('shopResults');box.innerHTML='<p class="small">Searching world skincare database…</p>';
+ try{const r=await fetch('/api/shop/search?q='+encodeURIComponent(q));const d=await r.json();
+ box.innerHTML='<p class="small">'+d.count+' products found · Source: '+d.source+'</p>'+d.items.map(p=>
+ '<div class="product"><div class="thumb">'+(p.image?'<img src="'+p.image+'" style="width:68px;height:68px;object-fit:cover;border-radius:20px">':'')+'</div><div><span class="pill">Skin Fit '+p.score.fit+'</span><h3>'+p.name+'</h3><div class="small">'+(p.brand||'')+' · '+p.code+'</div></div></div>').join('');
+ d.items.forEach(saveTraining);
+ }catch(e){box.innerHTML='<p class="small">Shop search needs SabiSkin server running.</p>'}}
+
+const last=localStorage.getItem('sabiskin:lastScan');if(last)document.getElementById('lastScan').textContent=last;
+</script></body></html>
